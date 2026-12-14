@@ -9,6 +9,7 @@ import UpcomingEvents from "../components/events/UpcomingEvents";
 import { fetchDashboardAnalytics } from "../services/analytics";
 import { fetchUpcomingEvents } from "../services/events";
 import { generateProductivityPDF } from "../services/pdfReport";
+import { apiRequest } from "../services/api";
 import "./Dashboard.css";
 
 function Dashboard() {
@@ -41,13 +42,8 @@ function Dashboard() {
 
   const fetchUserData = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/auth/me", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data);
-      }
+      const data = await apiRequest("/auth/me");
+      setUser(data);
     } catch (e) {
       console.error("User fetch error:", e);
     }
@@ -55,13 +51,8 @@ function Dashboard() {
 
   const fetchTodayTasks = async () => {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/tasks/?task_date=${today}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setTodayTasks(Array.isArray(data) ? data : []);
-      }
+      const data = await apiRequest(`/tasks/?task_date=${today}`);
+      setTodayTasks(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error("Today tasks fetch error:", e);
     }
@@ -69,13 +60,8 @@ function Dashboard() {
 
   const fetchRecentNotes = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/notes/?limit=3", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setRecentNotes(Array.isArray(data) ? data : []);
-      }
+      const data = await apiRequest("/notes/?limit=3");
+      setRecentNotes(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error("Recent notes fetch error:", e);
     }
@@ -154,17 +140,12 @@ function Dashboard() {
 
   const handleToggleTask = async (task) => {
     try {
-      const res = await fetch(
-        `http://127.0.0.1:8000/tasks/${task.id}/complete?completed=${!task.completed}`,
-        {
-          method: "PATCH",
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      await apiRequest(
+        `/tasks/${task.id}/complete?completed=${!task.completed}`,
+        { method: "PATCH" }
       );
-      if (res.ok) {
-        await fetchTodayTasks();
-        await fetchAnalyticsData(chartPeriod);
-      }
+      await fetchTodayTasks();
+      await fetchAnalyticsData(chartPeriod);
     } catch (e) {
       console.error("Toggle task error:", e);
     }

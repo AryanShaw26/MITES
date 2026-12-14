@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar/Sidebar";
+import { apiRequest } from "../services/api";
 import "./Calendar.css";
 
 function Calendar() {
@@ -37,21 +38,8 @@ function Calendar() {
 
   const fetchTasks = async (date) => {
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/tasks/?task_date=${date}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch tasks");
-      }
-
-      const data = await response.json();
-      setTasks(data);
+      const data = await apiRequest(`/tasks/?task_date=${date}`);
+      setTasks(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
       setTasks([]);

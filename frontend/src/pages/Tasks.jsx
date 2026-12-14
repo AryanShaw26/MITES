@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import "./Tasks.css";
 import Sidebar from "../components/Sidebar/Sidebar";
+import { apiRequest } from "../services/api";
 
 function Tasks() {
   const [searchParams] = useSearchParams();
@@ -29,21 +30,8 @@ function Tasks() {
   // Fetch tasks for selected date
   const fetchTasks = async () => {
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/tasks/?task_date=${selectedDate}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch tasks");
-      }
-
-      const data = await response.json();
-      setTasks(data);
+      const data = await apiRequest(`/tasks/?task_date=${selectedDate}`);
+      setTasks(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Fetch tasks error:", error);
     }
@@ -110,30 +98,17 @@ function Tasks() {
     e.preventDefault();
 
     try {
-      const url = editingTask
-        ? `http://127.0.0.1:8000/tasks/${editingTask.id}`
-        : "http://127.0.0.1:8000/tasks/";
+      const endpoint = editingTask
+        ? `/tasks/${editingTask.id}`
+        : "/tasks/";
 
-      const response = await fetch(url, {
+      await apiRequest(endpoint, {
         method: editingTask ? "PUT" : "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-
         body: JSON.stringify({
           ...formData,
           task_time: formData.task_time || null,
         }),
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          errorData.detail || "Failed to save task"
-        );
-      }
 
       setShowForm(false);
       setEditingTask(null);
@@ -160,19 +135,9 @@ function Tasks() {
     }
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/tasks/${taskId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete task");
-      }
+      await apiRequest(`/tasks/${taskId}`, {
+        method: "DELETE",
+      });
 
       await fetchTasks();
     } catch (error) {
@@ -184,19 +149,12 @@ function Tasks() {
   // Complete / incomplete
   const handleComplete = async (task) => {
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/tasks/${task.id}/complete?completed=${!task.completed}`,
+      await apiRequest(
+        `/tasks/${task.id}/complete?completed=${!task.completed}`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
         }
       );
-
-      if (!response.ok) {
-        throw new Error("Failed to update task");
-      }
 
       await fetchTasks();
     } catch (error) {

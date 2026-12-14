@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../components/Sidebar/Sidebar";
 import "./SectionNotes.css";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+import { API_BASE as API_BASE_URL } from "../services/api";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".ppt", ".pptx", ".jpg", ".jpeg", ".png", ".xls", ".xlsx"];

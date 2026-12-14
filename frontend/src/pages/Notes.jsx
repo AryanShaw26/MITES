@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar/Sidebar";
 import "./Notes.css";
 import { useNavigate } from "react-router-dom";
+import { apiRequest } from "../services/api";
 
 function Notes() {
   const [sections, setSections] = useState([]);
@@ -15,10 +16,6 @@ function Notes() {
   const navigate = useNavigate();
   const token = localStorage.getItem("access_token");
 
-  const getAuthHeaders = () => ({
-    Authorization: `Bearer ${token}`,
-  });
-
   const fetchSections = async () => {
     try {
       setLoading(true);
@@ -28,20 +25,7 @@ function Notes() {
         throw new Error("You are not logged in. Please log in again.");
       }
 
-      const response = await fetch(
-        "http://127.0.0.1:8000/note-sections/",
-        {
-          headers: getAuthHeaders(),
-        }
-      );
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || `Failed to load note sections (${response.status})`
-        );
-      }
+      const data = await apiRequest("/note-sections/");
 
       setSections(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -57,27 +41,10 @@ function Notes() {
       throw new Error("You are not logged in. Please log in again.");
     }
 
-    const response = await fetch(
-      "http://127.0.0.1:8000/note-sections/",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-        body: JSON.stringify({ name }),
-      }
-    );
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.detail || `Failed to create section (${response.status})`
-      );
-    }
-
-    return data;
+    return apiRequest("/note-sections/", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    });
   };
 
   useEffect(() => {
@@ -132,25 +99,10 @@ function Notes() {
     try {
       setError("");
 
-      const response = await fetch(
-        `http://127.0.0.1:8000/note-sections/${sectionId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            ...getAuthHeaders(),
-          },
-          body: JSON.stringify({ name }),
-        }
-      );
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || `Failed to update section (${response.status})`
-        );
-      }
+      const data = await apiRequest(`/note-sections/${sectionId}`, {
+        method: "PUT",
+        body: JSON.stringify({ name }),
+      });
 
       setSections((previous) =>
         previous.map((section) =>
@@ -175,21 +127,9 @@ function Notes() {
     try {
       setError("");
 
-      const response = await fetch(
-        `http://127.0.0.1:8000/note-sections/${sectionId}`,
-        {
-          method: "DELETE",
-          headers: getAuthHeaders(),
-        }
-      );
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || `Failed to delete section (${response.status})`
-        );
-      }
+      await apiRequest(`/note-sections/${sectionId}`, {
+        method: "DELETE",
+      });
 
       setSections((previous) =>
         previous.filter((section) => section.id !== sectionId)

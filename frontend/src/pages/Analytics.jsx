@@ -6,6 +6,7 @@ import ProductivityStats from "../components/analytics/ProductivityStats";
 import { fetchDashboardAnalytics } from "../services/analytics";
 import { fetchUpcomingEvents } from "../services/events";
 import { generateProductivityPDF } from "../services/pdfReport";
+import { apiRequest } from "../services/api";
 import "./Analytics.css";
 
 function Analytics() {
@@ -24,11 +25,7 @@ function Analytics() {
 
       const [dashData, userRes, eventsData] = await Promise.all([
         fetchDashboardAnalytics(selectedPeriod),
-        fetch("http://127.0.0.1:8000/auth/me", {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-          },
-        }).then((r) => (r.ok ? r.json() : null)),
+        apiRequest("/auth/me").catch(() => null),
         fetchUpcomingEvents(5).catch(() => []),
       ]);
 
